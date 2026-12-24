@@ -124,9 +124,11 @@ class Tput
       # OSC 7: reports *path* to the terminal as the current working directory
       # (as a `file://` URI), so terminals that track cwd — "open new tab/split
       # here", window/tab titles — follow along. *host* is the URI host (empty
-      # = local). Ignored where unsupported.
+      # = local). *path* is a plain path; it is percent-encoded here, as a URI
+      # requires, so no character in it can be misread or end the OSC early.
+      # Ignored where unsupported.
       def report_cwd(path : String, host : String = "") : Nil
-        _tprint "\e]7;file://#{host}#{path}\x07"
+        _tprint "\e]7;file://#{host}#{URI.encode_path path}\x07"
       end
 
       # OSC 9;4: drives the terminal's progress indicator (taskbar / tab badge).

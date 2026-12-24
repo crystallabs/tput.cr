@@ -386,3 +386,13 @@ describe Tput::MouseCursorShape do
     Tput::MouseCursorShape::SbDownArrow.cursor_name.should eq "sb_down_arrow"
   end
 end
+
+describe "OSC 7 working directory" do
+  it "percent-encodes the path" do
+    buf = IO::Memory.new
+    t = new_tput buf
+    t.report_cwd "/a b/100%/\e]x\a/é", "host"
+    t.flush
+    buf.to_s.should eq "\e]7;file://host/a%20b/100%25/%1B%5Dx%07/%C3%A9\a"
+  end
+end

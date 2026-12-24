@@ -3,6 +3,7 @@ require "log"
 require "term-screen"
 
 require "base64"
+require "uri"
 
 require "unibilium"
 require "unibilium-shim"
