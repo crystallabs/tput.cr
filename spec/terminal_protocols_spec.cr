@@ -148,6 +148,16 @@ describe "Emulator probe hardening (XTVERSION)" do
     t.emulator.iterm2?.should be_false
   end
 
+  it "recognizes a VTE terminal started from another one" do
+    t = new_tput
+    t.emulator.kitty = true # KITTY_WINDOW_ID, inherited
+    t.features.terminal_version = "VTE(7600)"
+    t.emulator.refine_from_probe!
+    t.emulator.kitty?.should be_false
+    t.emulator.vte?.should be_true
+    t.emulator.kitty_graphics?.should be_false
+  end
+
   it "leaves identity untouched for an unknown XTVERSION" do
     t = new_tput
     t.emulator.iterm2 = true

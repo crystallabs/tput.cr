@@ -413,6 +413,8 @@ class Tput
                    "rxvt"
                  elsif d.starts_with?("xterm")
                    "xterm"
+                 elsif d.starts_with?("vte")
+                   "vte"
                  else
                    return # unknown terminal, leave env detection untouched
                  end
@@ -426,6 +428,10 @@ class Tput
       @mlterm = reidentify @mlterm, "mlterm", identity, v
       @rxvt = reidentify @rxvt, "rxvt", identity, v
       @xterm = reidentify @xterm, "xterm", identity, v
+      if identity == "vte"
+        # Leaves `#xfce?`/`#terminator?`, which are VTE terminals, as they are.
+        @vte = reidentify @vte, "vte", identity, v
+      end
       # Apple Terminal never answers XTVERSION, so any reply means we are not it.
       @osxterm = reidentify @osxterm, "osxterm", identity, v
 
