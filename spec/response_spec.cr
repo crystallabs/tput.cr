@@ -125,3 +125,21 @@ describe Tput::Response do
     end
   end
 end
+
+class Tput
+  # Queries need a tty at both ends; this reaches the write they all share.
+  def spec_probe_write(data : String)
+    probe_write data
+  end
+end
+
+describe "terminal query output" do
+  it "follows the output buffered before it" do
+    out_io = IO::Memory.new
+    t = Tput.new input: IO::Memory.new, output: out_io,
+      screen_size: Tput::DEFAULT_SCREEN_SIZE, use_buffer: true, probe: false
+    t.cursor_position 3, 4
+    t.spec_probe_write "\e[6n"
+    out_io.to_s.should eq "\e[4;5H\e[6n"
+  end
+end

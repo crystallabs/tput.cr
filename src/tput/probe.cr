@@ -282,8 +282,11 @@ class Tput
     end
 
     # Writes *data* straight to the terminal, bypassing the output buffer,
-    # and flushes so the query actually leaves before we start reading.
+    # and flushes so the query actually leaves before we start reading. What
+    # the buffer holds goes out first: the answer (a cursor position, a width
+    # in the current screen buffer) is about the state that output leads to.
     private def probe_write(data : String) : Nil
+      flush
       @output.print data
       @output.flush
     end
