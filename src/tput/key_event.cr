@@ -500,9 +500,13 @@ class Tput
 
     private def self.decode_text(group : Array(Int32?)?) : String?
       return unless group
-      cps = group.compact
-      return if cps.empty?
-      String.build { |io| cps.each { |cp| io << cp.chr } }
+      # One codepoint is the rule, and this runs on every keystroke when all
+      # keys are reported.
+      if group.size == 1
+        return group[0].try &.chr.to_s
+      end
+      return if group.none?
+      String.build { |io| group.each { |cp| io << cp.chr if cp } }
     rescue
       nil
     end
