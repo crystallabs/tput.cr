@@ -265,3 +265,12 @@ describe "KeyEvent legacy projection of Alt+Enter" do
     Tput::KeyEvent.new(13, 'u', Tput::Modifiers::Ctrl).to_legacy_key.should eq Tput::Key::Enter
   end
 end
+
+describe "KeyEvent legacy projection of kitty functional keys" do
+  it "maps F13-F24 and Menu" do
+    Tput::KeyEvent.new(57376, 'u').to_legacy_key.should eq Tput::Key::F13
+    Tput::KeyEvent.new(57387, 'u').to_legacy_key.should eq Tput::Key::F24
+    Tput::KeyEvent.new(57388, 'u').to_legacy_key.should be_nil # F25: no member
+    Tput::KeyEvent.new(57363, 'u').to_legacy_key.should eq Tput::Key::Menu
+  end
+end

@@ -443,6 +443,8 @@ class Tput
       when 127              then Key::Backspace
       when 'a'.ord..'z'.ord then ctrl_alt_letter number
       when 'A'.ord..'Z'.ord then ctrl_alt_letter number - 'A'.ord + 'a'.ord
+      when 57363            then Key::Menu
+      when 57376..57387     then Key.from_value?(Key::F13.value + (number - 57376))
       end
     end
 
