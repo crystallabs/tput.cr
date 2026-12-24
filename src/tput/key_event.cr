@@ -347,14 +347,18 @@ class Tput
     # tilde parameter itself (the `~`-final `KeyEvent` shape; the
     # modifyOtherKeys format-0 `CSI 27;…~` shape was normalized to a `u` final
     # by `from_csi` and never reaches here).
+    #
+    # F1-F4 (`\e[11~`-`\e[14~`; kitty sends F3 as `\e[13~`) go out in the
+    # xterm form instead, see `#ss3_fn_legacy_bytes`.
     private def tilde_legacy_bytes : String
+      return ss3_fn_legacy_bytes 'P' + (number - 11) if 11 <= number <= 14
       m = legacy_modval
       m == 1 ? "\e[#{number}~" : "\e[#{number};#{m}~"
     end
 
     # F1-F4 (`P`-`S` finals): unmodified legacy form is SS3 (`\eOP`), the
     # modified form is CSI (`\e[1;<mod>P`) — matching xterm.
-    private def ss3_fn_legacy_bytes : String
+    private def ss3_fn_legacy_bytes(final : Char = self.final) : String
       m = legacy_modval
       m == 1 ? "\eO#{final}" : "\e[1;#{m}#{final}"
     end

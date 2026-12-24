@@ -291,3 +291,12 @@ describe "KeyEvent#to_legacy_bytes for a shifted letter" do
     Tput::KeyEvent.new(97, 'u', alt).to_legacy_bytes.should eq "\ea"
   end
 end
+
+describe "KeyEvent#to_legacy_bytes for F1-F4 in tilde form" do
+  it "sends the xterm form" do
+    Tput::KeyEvent.new(13, '~').to_legacy_bytes.should eq "\eOR"
+    Tput::KeyEvent.new(13, '~', Tput::Modifiers::Shift).to_legacy_bytes.should eq "\e[1;2R"
+    Tput::KeyEvent.new(11, '~').to_legacy_bytes.should eq "\eOP"
+    Tput::KeyEvent.new(15, '~').to_legacy_bytes.should eq "\e[15~"
+  end
+end
