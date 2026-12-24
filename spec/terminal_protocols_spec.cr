@@ -396,3 +396,17 @@ describe "OSC 7 working directory" do
     buf.to_s.should eq "\e]7;file://host/a%20b/100%25/%1B%5Dx%07/%C3%A9\a"
   end
 end
+
+describe "#copy_to_clipboard" do
+  it "sets the clipboard with OSC 52 on iTerm2 only" do
+    buf = IO::Memory.new
+    t = new_tput buf
+    t.emulator.iterm2 = false
+    t.copy_to_clipboard("hi").should be_false
+    t.emulator.iterm2 = true
+    t.emulator.tmux = t.emulator.screen = false
+    t.copy_to_clipboard("hi").should be_true
+    t.flush
+    buf.to_s.should eq "\e]52;c;aGk=\a"
+  end
+end

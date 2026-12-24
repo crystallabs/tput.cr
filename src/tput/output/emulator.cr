@@ -66,7 +66,9 @@ class Tput
       #      end
       def copy_to_clipboard(text)
         if emulator.iterm2?
-          _tprint "\e]50;CopyToClipboard=#{text}\x07"
+          # Not iTerm2's own `CopyToClipboard=`: its argument names a pasteboard,
+          # and it diverts all output that follows into it until `EndCopy`.
+          set_clipboard text.to_s
           return true
         end
         false
