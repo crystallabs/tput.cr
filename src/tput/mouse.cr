@@ -36,6 +36,9 @@ class Tput
       # `Event` type. Carry no button or coordinates.
       Focus
       Blur
+      # Horizontal scrolling: a tilted wheel or a sideways touchpad gesture.
+      WheelLeft
+      WheelRight
     end
 
     # Which button an `Event` pertains to. `None` is used for motion/release
@@ -97,11 +100,13 @@ class Tput
              end
 
       cb = case action
-           when Action::WheelUp   then 64
-           when Action::WheelDown then 65
-           when Action::Move      then 32 + bits
-           when Action::Up        then sgr ? bits : 3
-           else                        bits # Down
+           when Action::WheelUp    then 64
+           when Action::WheelDown  then 65
+           when Action::WheelLeft  then 66
+           when Action::WheelRight then 67
+           when Action::Move       then 32 + bits
+           when Action::Up         then sgr ? bits : 3
+           else                         bits # Down
            end
 
       cb += 4 if shift
@@ -179,7 +184,7 @@ class Tput
     #   * bit  3   : meta (alt)
     #   * bit  4   : control
     #   * bit  5   : motion (a drag/move report rather than a click)
-    #   * bit  6   : wheel (then bit 0 selects up=0 / down=1)
+    #   * bit  6   : wheel (then bits 0-1 select up=0 / down=1 / left=2 / right=3)
     #   * bit  7   : extra button (8-11, e.g. back/forward) — reported as Unknown
     #
     # *released* is supplied by the caller when the encoding itself signals a
@@ -190,9 +195,14 @@ class Tput
       meta = (cb & 8) != 0
       ctrl = (cb & 16) != 0
 
-      # Wheel events use bit 6; the low bit then selects the direction.
+      # Wheel events use bit 6; the button bits then select the direction.
       if (cb & 64) != 0
-        action = (cb & 1) == 0 ? Action::WheelUp : Action::WheelDown
+        action = case cb & 3
+                 when 0 then Action::WheelUp
+                 when 1 then Action::WheelDown
+                 when 2 then Action::WheelLeft
+                 else        Action::WheelRight
+                 end
         return {action, Button::None, shift, meta, ctrl}
       end
 

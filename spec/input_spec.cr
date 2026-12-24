@@ -57,6 +57,22 @@ private def feed_paste(data : String) : Array(String)
 end
 
 describe Tput::Input do
+  describe "horizontal wheel" do
+    it "is told apart from the vertical wheel" do
+      one_mouse("\e[<66;5;5M").not_nil!.action.should eq Tput::Mouse::Action::WheelLeft
+      one_mouse("\e[<67;5;5M").not_nil!.action.should eq Tput::Mouse::Action::WheelRight
+      one_mouse("\e[<70;5;5M").not_nil!.shift?.should be_true
+    end
+
+    it "is encoded back to the same report" do
+      {Tput::Mouse::Action::WheelLeft => 66, Tput::Mouse::Action::WheelRight => 67}.each do |action, cb|
+        io = IO::Memory.new
+        Tput::Mouse.encode io, Tput::Mouse::Encoding::Sgr, action, Tput::Mouse::Button::None, 5, 5
+        io.to_s.should eq "\e[<#{cb};5;5M"
+      end
+    end
+  end
+
   describe "malformed SGR mouse reports" do
     it "consumes them whole, leaking no characters" do
       feed("\e[<32;-4;10Mx").map(&.[0]).should eq ['x']
