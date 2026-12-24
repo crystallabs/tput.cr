@@ -198,6 +198,44 @@ class Tput
       n
     end
 
+    # Reads one UTF-8 char. Input is whatever the terminal (or a paste) sends,
+    # so a malformed sequence reads as U+FFFD instead of raising
+    # `InvalidByteSequenceError`, which would end `Input#listen`. The byte that
+    # cut a sequence short is not part of it and is read again as its own.
+    def read_char : Char?
+      first = read_byte || return
+      return first.unsafe_chr if first < 0x80
+
+      size = case first
+             when 0xc2..0xdf then 2
+             when 0xe0..0xef then 3
+             when 0xf0..0xf4 then 4
+             else                 return Char::REPLACEMENT
+             end
+      cp = first.to_i & (0x7f >> size)
+      (size - 1).times do
+        b = read_byte || return Char::REPLACEMENT
+        unless b & 0xc0 == 0x80
+          put_back b
+          return Char::REPLACEMENT
+        end
+        cp = (cp << 6) | (b & 0x3f)
+      end
+
+      # Overlong encodings, surrogates and values past U+10FFFF.
+      min = size == 2 ? 0x80 : (size == 3 ? 0x800 : 0x10000)
+      return Char::REPLACEMENT if cp < min || 0xd800 <= cp <= 0xdfff || cp > Char::MAX_CODEPOINT
+      cp.unsafe_chr
+    end
+
+    # Makes *byte*, just read, the next one read again.
+    private def put_back(byte : UInt8) : Nil
+      rem = Bytes.new @rem.size + 1
+      rem[0] = byte
+      @rem.copy_to rem + 1
+      @rem = rem
+    end
+
     def peek : Bytes?
       if @rem.empty?
         dup = @dup || return

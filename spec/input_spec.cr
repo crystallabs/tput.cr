@@ -57,6 +57,35 @@ private def feed_paste(data : String) : Array(String)
 end
 
 describe Tput::Input do
+  describe "malformed UTF-8" do
+    it "reads invalid bytes as U+FFFD instead of ending the loop" do
+      {
+        Bytes[0xe9, 0x61, 0x62]       => "\u{FFFD}ab", # Latin-1 'é'
+        Bytes[0xff, 0x61]             => "\u{FFFD}a",
+        Bytes[0x80, 0x61]             => "\u{FFFD}a",
+        Bytes[0xc3, 0xc3, 0xa9]       => "\u{FFFD}é",
+        Bytes[0xe2, 0x82]             => "\u{FFFD}", # cut short by EOF
+        Bytes[0xe0, 0x80, 0x80]       => "\u{FFFD}",
+        Bytes[0xed, 0xa0, 0x80]       => "\u{FFFD}",
+        Bytes[0xf4, 0x90, 0x80, 0x80] => "\u{FFFD}",
+      }.each do |bytes, expected|
+        feed(String.new bytes).map(&.[0]).join.should eq expected
+      end
+    end
+
+    it "still decodes valid chars of every length" do
+      feed("aé€🖼\u{10FFFF}").map(&.[0]).join.should eq "aé€🖼\u{10FFFF}"
+    end
+
+    it "keeps an escape sequence that follows a cut-short char" do
+      feed(String.new Bytes[0xe9, 0x1b, 0x5b, 0x41]).map(&.[1]).should eq [nil, Tput::Key::Up]
+    end
+
+    it "keeps a paste going" do
+      feed_paste(String.new "\e[200~a\xE9b\e[201~".to_slice).should eq ["a\u{FFFD}b"]
+    end
+  end
+
   describe "key parsing" do
     it "parses CSI cursor keys" do
       one_key("\e[A").should eq Tput::Key::Up
