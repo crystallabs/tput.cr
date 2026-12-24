@@ -374,6 +374,10 @@ class Tput
       when 127 then return prefix + (eff.ctrl? ? "\b" : "\x7f")
       end
 
+      # Text with no key behind it (an input method's), which kitty reports
+      # with the key number 0.
+      return text if number == 0
+
       # Remaining C0 numbers and kitty functional codes (Private Use Area:
       # media keys, lone locks, F13+…) have no legacy encoding.
       return if number < 0x20 || (0xE000 <= number <= 0xF8FF)

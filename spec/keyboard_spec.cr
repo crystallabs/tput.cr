@@ -274,3 +274,10 @@ describe "KeyEvent legacy projection of kitty functional keys" do
     Tput::KeyEvent.new(57363, 'u').to_legacy_key.should eq Tput::Key::Menu
   end
 end
+
+describe "KeyEvent#to_legacy_bytes for text with no key" do
+  it "sends the text" do
+    Tput::KeyEvent.new(0, 'u', text: "é").to_legacy_bytes.should eq "é"
+    Tput::KeyEvent.new(0, 'u').to_legacy_bytes.should be_nil
+  end
+end
