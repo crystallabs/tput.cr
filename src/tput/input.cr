@@ -894,6 +894,12 @@ class Tput
           end
           return Mouse.parse_sgr p0, p1, p2, c
         else
+          # Not a report we can use, such as the negative pixel coordinates
+          # some terminals send for a drag past the window's edge. Consume it
+          # through its final byte, or the rest arrives as typed characters.
+          until '@' <= c <= '~'
+            c = yield || break
+          end
           return
         end
       end

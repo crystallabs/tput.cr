@@ -57,6 +57,14 @@ private def feed_paste(data : String) : Array(String)
 end
 
 describe Tput::Input do
+  describe "malformed SGR mouse reports" do
+    it "consumes them whole, leaking no characters" do
+      feed("\e[<32;-4;10Mx").map(&.[0]).should eq ['x']
+      feed("\e[<32;4;-10mx").map(&.[0]).should eq ['x']
+      feed("\e[<1;2Ax").map(&.[0]).should eq ['x']
+    end
+  end
+
   describe "malformed UTF-8" do
     it "reads invalid bytes as U+FFFD instead of ending the loop" do
       {
