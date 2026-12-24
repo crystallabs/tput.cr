@@ -257,3 +257,11 @@ describe "Tput::Keyboard selection" do
     (flags & Tput::KittyKeyboard::ReportAssociatedText.value).should_not eq 0
   end
 end
+
+describe "KeyEvent legacy projection of Alt+Enter" do
+  it "is AltEnter, as for the legacy \\e\\r" do
+    Tput::KeyEvent.new(13, 'u', Tput::Modifiers::Alt).to_legacy_key.should eq Tput::Key::AltEnter
+    Tput::KeyEvent.new(13, 'u').to_legacy_key.should eq Tput::Key::Enter
+    Tput::KeyEvent.new(13, 'u', Tput::Modifiers::Ctrl).to_legacy_key.should eq Tput::Key::Enter
+  end
+end

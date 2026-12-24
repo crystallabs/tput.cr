@@ -438,7 +438,7 @@ class Tput
     private def u_key : Key?
       case number
       when 27               then Key::Escape
-      when 13               then Key::Enter
+      when 13               then alt? ? Key::AltEnter : Key::Enter
       when 9                then mods.shift? ? Key::ShiftTab : Key::Tab
       when 127              then Key::Backspace
       when 'a'.ord..'z'.ord then ctrl_alt_letter number
