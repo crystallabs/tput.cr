@@ -180,6 +180,7 @@ class Tput
     def probed_detections : Hash(String, Tput::Detection)
       h = Hash(String, Tput::Detection).new
       h["ambiguous_width"] = det "ambiguous_width", ambiguous_width.try(&.to_s)
+      h["vs16_width"] = det "vs16_width", vs16_width.try(&.to_s)
       h["default_foreground"] = det "default_foreground", default_foreground.try(&.to_s)
       h["default_background"] = det "default_background", default_background.try(&.to_s)
 

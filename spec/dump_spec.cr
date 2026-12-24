@@ -179,3 +179,12 @@ describe "Tput#dump / detections" do
     end
   end
 end
+
+describe "Tput::Features#probed_detections" do
+  it "includes the VS16 width" do
+    f = plain_tput.features
+    f.probed_detections["vs16_width"].value.should eq "(not probed)"
+    f.vs16_width = 2
+    f.probed_detections["vs16_width"].value.should eq "2"
+  end
+end
