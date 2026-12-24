@@ -281,3 +281,13 @@ describe "KeyEvent#to_legacy_bytes for text with no key" do
     Tput::KeyEvent.new(0, 'u').to_legacy_bytes.should be_nil
   end
 end
+
+describe "KeyEvent#to_legacy_bytes for a shifted letter" do
+  it "is uppercase even when the shifted codepoint was not reported" do
+    shift = Tput::Modifiers::Shift
+    alt = Tput::Modifiers::Alt
+    Tput::KeyEvent.new(97, 'u', alt | shift).to_legacy_bytes.should eq "\eA"
+    Tput::KeyEvent.new(97, 'u', alt | shift, shifted: 65).to_legacy_bytes.should eq "\eA"
+    Tput::KeyEvent.new(97, 'u', alt).to_legacy_bytes.should eq "\ea"
+  end
+end

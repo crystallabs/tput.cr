@@ -397,6 +397,9 @@ class Tput
         return prefix + t
       end
       cp = (eff.shift? ? shifted : nil) || number
+      # The shifted codepoint is only reported on request; for a letter it is
+      # known without (Alt+Shift+a is `\eA`).
+      cp -= 0x20 if eff.shift? && 'a'.ord <= cp <= 'z'.ord
       ch = cp.chr rescue return
       prefix + ch
     end
